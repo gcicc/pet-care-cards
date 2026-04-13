@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0d1117">
+    <meta name="description" content="Pet health and care tracking app">
+    <title>Pet Care Cards</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0d1117;
+            color: #c9d1d9;
+            padding-bottom: 80px;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            color: #c4a882;
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            color: #c4a882;
+            margin-bottom: 1rem;
+        }
+
+        h3 {
+            font-size: 1.2rem;
+            color: #c4a882;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #161b22 0%, #0d1117 100%);
+            padding: 1.5rem;
+            border-bottom: 1px solid #30363d;
+            text-align: center;
+        }
+
+        .header h1 {
+            margin-bottom: 0.25rem;
+        }
+
+        .header-subtitle {
+            font-size: 0.85rem;
+            color: #8b949e;
+        }
+
+        /* Container */
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        /* Cards */
+        .card {
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .card:hover {
+            border-color: #c4a882;
+            box-shadow: 0 0 12px rgba(196, 168, 130, 0.2);
+        }
+
+        /* Pet Card */
+        .pet-card {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .pet-avatar {
+            font-size: 3rem;
+            flex-shrink: 0;
+        }
+
+        .pet-info {
+            flex-grow: 1;
+        }
+
+        .pet-name {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #c4a882;
+            margin-bottom: 0.25rem;
+        }
+
+        .pet-type {
+            font-size: 0.9rem;
+            color: #8b949e;
+            margin-bottom: 0.5rem;
+        }
+
+        .pet-badges {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            display: inline-block;
+            background-color: rgba(196, 168, 130, 0.15);
+            color: #c4a882;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid #30363d;
+            position: sticky;
+            top: 0;
+            background-color: #0d1117;
+            padding-bottom: 1rem;
+            z-index: 10;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 0.75rem;
+            border: none;
+            background: transparent;
+            color: #8b949e;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn.active {
+            color: #c4a882;
+            border-bottom-color: #c4a882;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #c4a882;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 0.75rem;
+            background-color: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            color: #c9d1d9;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #c4a882;
+            box-shadow: 0 0 8px rgba(196, 168, 130, 0.2);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.95rem;
+        }
+
+        .btn-primary {
+            background-color: #c4a882;
+            color: #0d1117;
+        }
+
+        .btn-primary:hover {
+            background-color: #d4b892;
+        }
+
+        .btn-secondary {
+            background-color: #30363d;
+            color: #c9d1d9;
+        }
+
+        .btn-secondary:hover {
+            background-color: #40464d;
+        }
+
+        .btn-danger {
+            background-color: #da3633;
+            color: #fff;
+        }
+
+        .btn-danger:hover {
+            background-color: #ea4545;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .btn-group .btn {
+            flex: 1;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 100;
+            overflow-y: auto;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: flex-end;
+        }
+
+        .modal-content {
+            background-color: #161b22;
+            width: 100%;
+            border-radius: 12px 12px 0 0;
+            padding: 2rem 1.5rem;
+            animation: slideUp 0.3s ease;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(100%);
+            }
+            to {
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: #c4a882;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: #8b949e;
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Onboarding */
+        .onboarding {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.95);
+            z-index: 200;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .onboarding.active {
+            display: flex;
+        }
+
+        .onboarding-content {
+            max-width: 90%;
+        }
+
+        .onboarding-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .onboarding h2 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .onboarding p {
+            font-size: 1rem;
+            color: #8b949e;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        /* Dashboard */
+        .dashboard-section {
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            color: #c4a882;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .reminder-item {
+            background-color: #161b22;
+            border-left: 4px solid #c4a882;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            border-radius: 4px;
+        }
+
+        .reminder-pet {
+            color: #c4a882;
+            font-weight: 600;
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        .reminder-text {
+            color: #c9d1d9;
+            font-size: 0.95rem;
+            margin-top: 0.25rem;
+        }
+
+        .reminder-date {
+            color: #8b949e;
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+        }
+
+        /* Chart */
+        .chart-container {
+            margin-top: 1rem;
+            padding: 1rem;
+            background-color: rgba(196, 168, 130, 0.05);
+            border-radius: 6px;
+        }
+
+        .chart-canvas {
+            width: 100%;
+            max-height: 200px;
+            margin-top: 1rem;
+        }
+
+        /* Button Bar */
+        .button-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: #161b22;
+            border-top: 1px solid #30363d;
+            padding: 1rem;
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .button-bar .btn {
+            flex: 1;
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            h2 {
+                font-size: 1.4rem;
+            }
+
+            .modal-content {
+                padding: 1.5rem 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Onboarding Overlay -->
+    <div id="onboarding" class="onboarding">
+        <div class="onboarding-content">
+            <div class="onboarding-icon">🐾</div>
+            <h2>Pet Care Cards</h2>
+            <p>Track your pet's health, medications, vaccinations, and weight all in one place.</p>
+            <p><strong>Features:</strong></p>
+            <ul style="text-align: left; display: inline-block; color: #8b949e;">
+                <li>Add and manage multiple pets</li>
+                <li>Log vet visits, medications, and vaccinations</li>
+                <li>Track weight with automatic charts</li>
+                <li>Never miss appointment reminders</li>
+                <li>Export all data as JSON</li>
+            </ul>
+            <button class="btn btn-primary" onclick="startApp()" style="margin-top: 2rem;">Get Started</button>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="app" style="display: none;">
+        <div class="header">
+            <h1>🐾 Pet Care Cards</h1>
+            <p class="header-subtitle">Health & care tracking for your pets</p>
+        </div>
+
+        <div class="container">
+            <!-- Tabs -->
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab('pets')">Pets</button>
+                <button class="tab-btn" onclick="switchTab('schedule')">Schedule</button>
+                <button class="tab-btn" onclick="switchTab('settings')">Settings</button>
+            </div>
+
+            <!-- Pets Tab -->
+            <div id="pets" class="tab-content active">
+                <div id="petsList"></div>
+                <div id="noPets" class="empty-state">
+                    <div class="empty-state-icon">🐾</div>
+                    <p>No pets yet. Add your first pet to get started!</p>
+                </div>
+            </div>
+
+            <!-- Schedule Tab -->
+            <div id="schedule" class="tab-content">
+                <div class="dashboard-section">
+                    <h3>Upcoming Appointments</h3>
+                    <div id="upcomingList"></div>
+                </div>
+                <div class="dashboard-section">
+                    <h3>Medications Due Today</h3>
+                    <div id="medicationsList"></div>
+                </div>
+                <div class="dashboard-section">
+                    <h3>Vaccination Reminders</h3>
+                    <div id="vaccinationsList"></div>
+                </div>
+            </div>
+
+            <!-- Settings Tab -->
+            <div id="settings" class="tab-content">
+                <div class="card">
+                    <h3>Data Management</h3>
+                    <p style="margin: 1rem 0; color: #8b949e;">Export all your pet data as JSON for backup or transfer.</p>
+                    <button class="btn btn-secondary" onclick="exportData()">Export Data</button>
+                </div>
+                <div class="card">
+                    <h3>Import Data</h3>
+                    <p style="margin: 1rem 0; color: #8b949e;">Import previously exported pet data.</p>
+                    <input type="file" id="importFile" accept=".json" style="margin-bottom: 1rem;">
+                    <button class="btn btn-secondary" onclick="importData()">Import Data</button>
+                </div>
+                <div class="card">
+                    <h3>About</h3>
+                    <p style="color: #8b949e; margin-bottom: 1rem;">Pet Care Cards v1.0</p>
+                    <p style="color: #8b949e; font-size: 0.85rem;">A privacy-first pet health tracking app. All data stored locally on your device.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Button Bar -->
+    <div class="button-bar">
+        <button class="btn btn-primary" onclick="openAddPetModal()">+ Add Pet</button>
+        <button class="btn btn-secondary" onclick="openAddEntryModal()">+ Add Entry</button>
+    </div>
+
+    <!-- Add Pet Modal -->
+    <div id="addPetModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add New Pet</h2>
+                <button class="modal-close" onclick="closeModal('addPetModal')">×</button>
+            </div>
+            <form id="addPetForm" onsubmit="savePet(event)">
+                <div class="form-group">
+                    <label for="petName">Pet Name *</label>
+                    <input type="text" id="petName" required>
+                </div>
+                <div class="form-group">
+                    <label for="petType">Type *</label>
+                    <select id="petType" required>
+                        <option value="">Select type</option>
+                        <option value="dog">🐕 Dog</option>
+                        <option value="cat">🐈 Cat</option>
+                        <option value="bird">🐦 Bird</option>
+                        <option value="fish">🐠 Fish</option>
+                        <option value="reptile">🦎 Reptile</option>
+                        <option value="rabbit">🐇 Rabbit</option>
+                        <option value="hamster">🐹 Hamster</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="petBreed">Breed (Optional)</label>
+                    <input type="text" id="petBreed" placeholder="e.g., Golden Retriever">
+                </div>
+                <div class="form-group">
+                    <label for="petBirthday">Birthday</label>
+                    <input type="date" id="petBirthday">
+                </div>
+                <div class="form-group">
+                    <label for="petWeight">Weight (lbs)</label>
+                    <input type="number" id="petWeight" step="0.1">
+                </div>
+                <div class="btn-group">
+                    <button type="submit" class="btn btn-primary">Add Pet</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('addPetModal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Pet Details Modal -->
+    <div id="petDetailsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="detailsTitle"></h2>
+                <button class="modal-close" onclick="closeModal('petDetailsModal')">×</button>
+            </div>
+            <div id="petDetailsContent"></div>
+        </div>
+    </div>
+
+    <!-- Add Entry Modal -->
+    <div id="addEntryModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add Entry</h2>
+                <button class="modal-close" onclick="closeModal('addEntryModal')">×</button>
+            </div>
+            <form id="addEntryForm" onsubmit="saveEntry(event)">
+                <div class="form-group">
+                    <label for="entryPet">Pet *</label>
+                    <select id="entryPet" required onchange="updateEntryForm()">
+                        <option value="">Select pet</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="entryType">Entry Type *</label>
+                    <select id="entryType" required onchange="updateEntryForm()">
+                        <option value="">Select type</option>
+                        <option value="vet">Vet Visit</option>
+                        <option value="medication">Medication</option>
+                        <option value="vaccination">Vaccination</option>
+                        <option value="weight">Weight</option>
+                        <option value="note">Note</option>
+                    </select>
+                </div>
+
+                <div id="vetFields" class="entry-fields" style="display: none;">
+                    <div class="form-group">
+                        <label for="vetDate">Date *</label>
+                        <input type="date" id="vetDate">
+                    </div>
+                    <div class="form-group">
+                        <label for="vetReason">Reason</label>
+                        <input type="text" id="vetReason" placeholder="e.g., Checkup, Vaccination">
+                    </div>
+                    <div class="form-group">
+                        <label for="vetNotes">Notes</label>
+                        <textarea id="vetNotes"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="vetNextAppointment">Next Appointment</label>
+                        <input type="date" id="vetNextAppointment">
+                    </div>
+                </div>
+
+                <div id="medicationFields" class="entry-fields" style="display: none;">
+                    <div class="form-group">
+                        <label for="medName">Medication Name *</label>
+                        <input type="text" id="medName" placeholder="e.g., Amoxicillin">
+                    </div>
+                    <div class="form-group">
+                        <label for="medDosage">Dosage</label>
+                        <input type="text" id="medDosage" placeholder="e.g., 500mg">
+                    </div>
+                    <div class="form-group">
+                        <label for="medFrequency">Frequency</label>
+                        <input type="text" id="medFrequency" placeholder="e.g., Twice daily">
+                    </div>
+                    <div class="form-group">
+                        <label for="medStartDate">Start Date *</label>
+                        <input type="date" id="medStartDate">
+                    </div>
+                    <div class="form-group">
+                        <label for="medEndDate">End Date</label>
+                        <input type="date" id="medEndDate">
+                    </div>
+                </div>
+
+                <div id="vaccinationFields" class="entry-fields" style="display: none;">
+                    <div class="form-group">
+                        <label for="vaccName">Vaccine Name *</label>
+                        <input type="text" id="vaccName" placeholder="e.g., Rabies, DHPP">
+                    </div>
+                    <div class="form-group">
+                        <label for="vaccDate">Date Given *</label>
+                        <input type="date" id="vaccDate">
+                    </div>
+                    <div class="form-group">
+                        <label for="vaccNextDue">Next Due Date</label>
+                        <input type="date" id="vaccNextDue">
+                    </div>
+                </div>
+
+                <div id="weightFields" class="entry-fields" style="display: none;">
+                    <div class="form-group">
+                        <label for="weightDate">Date *</label>
+                        <input type="date" id="weightDate">
+                    </div>
+                    <div class="form-group">
+                        <label for="weightValue">Weight (lbs) *</label>
+                        <input type="number" id="weightValue" step="0.1">
+                    </div>
+                </div>
+
+                <div id="noteFields" class="entry-fields" style="display: none;">
+                    <div class="form-group">
+                        <label for="noteDate">Date *</label>
+                        <input type="date" id="noteDate">
+                    </div>
+                    <div class="form-group">
+                        <label for="noteText">Note *</label>
+                        <textarea id="noteText" placeholder="Add any notes about your pet..."></textarea>
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button type="submit" class="btn btn-primary">Save Entry</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('addEntryModal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'petCareCardsData';
+        const ONBOARDING_KEY = 'petCareOnboardingSeen';
+
+        let pets = [];
+        let currentPetId = null;
+
+        // Initialize
+        window.addEventListener('load', () => {
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('sw.js').catch(() => {});
+            }
+
+            loadData();
+
+            if (!localStorage.getItem(ONBOARDING_KEY)) {
+                document.getElementById('onboarding').classList.add('active');
+            } else {
+                document.getElementById('app').style.display = 'block';
+                renderPets();
+                renderSchedule();
+                updateEntryFormSelects();
+            }
+        });
+
+        function startApp() {
+            localStorage.setItem(ONBOARDING_KEY, 'true');
+            document.getElementById('onboarding').classList.remove('active');
+            document.getElementById('app').style.display = 'block';
+            renderPets();
+            renderSchedule();
+            updateEntryFormSelects();
+        }
+
+        function loadData() {
+            const data = localStorage.getItem(STORAGE_KEY);
+            pets = data ? JSON.parse(data) : [];
+        }
+
+        function saveData() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(pets));
+        }
+
+        // Pet Management
+        function savePet(event) {
+            event.preventDefault();
+
+            const pet = {
+                id: Date.now().toString(),
+                name: document.getElementById('petName').value,
+                type: document.getElementById('petType').value,
+                breed: document.getElementById('petBreed').value,
+                birthday: document.getElementById('petBirthday').value,
+                weight: document.getElementById('petWeight').value,
+                entries: []
+            };
+
+            pets.push(pet);
+            saveData();
+
+            document.getElementById('addPetForm').reset();
+            closeModal('addPetModal');
+            renderPets();
+            updateEntryFormSelects();
+        }
+
+        function deletePet(petId) {
+            if (confirm('Are you sure you want to delete this pet?')) {
+                pets = pets.filter(p => p.id !== petId);
+                saveData();
+                renderPets();
+                closeModal('petDetailsModal');
+                updateEntryFormSelects();
+            }
+        }
+
+        function getPetEmoji(type) {
+            const emojis = {
+                dog: '🐕',
+                cat: '🐈',
+                bird: '🐦',
+                fish: '🐠',
+                reptile: '🦎',
+                rabbit: '🐇',
+                hamster: '🐹'
+            };
+            return emojis[type] || '🐾';
+        }
+
+        function getPetType(type) {
+            const types = {
+                dog: 'Dog',
+                cat: 'Cat',
+                bird: 'Bird',
+                fish: 'Fish',
+                reptile: 'Reptile',
+                rabbit: 'Rabbit',
+                hamster: 'Hamster'
+            };
+            return types[type] || type;
+        }
+
+        function renderPets() {
+            const petsList = document.getElementById('petsList');
+            const noPets = document.getElementById('noPets');
+
+            if (pets.length === 0) {
+                petsList.innerHTML = '';
+                noPets.style.display = 'block';
+                return;
+            }
+
+            noPets.style.display = 'none';
+            petsList.innerHTML = pets.map(pet => `
+                <div class="card pet-card" onclick="openPetDetails('${pet.id}')">
+                    <div class="pet-avatar">${getPetEmoji(pet.type)}</div>
+                    <div class="pet-info">
+                        <div class="pet-name">${pet.name}</div>
+                        <div class="pet-type">${getPetType(pet.type)}${pet.breed ? ' • ' + pet.breed : ''}</div>
+                        <div class="pet-badges">
+                            ${pet.birthday ? `<span class="badge">${formatAge(pet.birthday)}</span>` : ''}
+                            ${pet.weight ? `<span class="badge">${pet.weight} lbs</span>` : ''}
+                            ${pet.entries && pet.entries.length > 0 ? `<span class="badge">${pet.entries.length} entries</span>` : ''}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function formatAge(birthday) {
+            if (!birthday) return '';
+            const birth = new Date(birthday);
+            const today = new Date();
+            const age = today.getFullYear() - birth.getFullYear();
+            return age > 0 ? `${age} years old` : 'Born this year';
+        }
+
+        function openPetDetails(petId) {
+            currentPetId = petId;
+            const pet = pets.find(p => p.id === petId);
+            if (!pet) return;
+
+            document.getElementById('detailsTitle').textContent = pet.name;
+
+            const entries = pet.entries || [];
+            const vets = entries.filter(e => e.type === 'vet');
+            const meds = entries.filter(e => e.type === 'medication');
+            const vaccs = entries.filter(e => e.type === 'vaccination');
+            const weights = entries.filter(e => e.type === 'weight');
+            const notes = entries.filter(e => e.type === 'note');
+
+            let html = `
+                <div style="text-align: center; margin-bottom: 2rem;">
+                    <div style="font-size: 3rem; margin-bottom: 1rem;">${getPetEmoji(pet.type)}</div>
+                    <h3>${pet.name}</h3>
+                    <p style="color: #8b949e; margin-top: 0.5rem;">${getPetType(pet.type)}${pet.breed ? ' • ' + pet.breed : ''}</p>
+                </div>
+            `;
+
+            if (pet.birthday) {
+                html += `
+                    <div class="card">
+                        <h4 style="color: #c4a882; margin-bottom: 0.5rem;">Birthday</h4>
+                        <p>${new Date(pet.birthday).toLocaleDateString()} (${formatAge(pet.birthday)})</p>
+                    </div>
+                `;
+            }
+
+            if (weights.length > 0) {
+                html += `
+                    <div class="card">
+                        <h4 style="color: #c4a882; margin-bottom: 0.5rem;">Weight Tracking</h4>
+                        ${renderWeightChart(weights)}
+                    </div>
+                `;
+            }
+
+            if (vets.length > 0) {
+                html += `
+                    <div class="card">
+                        <h4 style="color: #c4a882; margin-bottom: 0.5rem;">Vet Visits</h4>
+                        ${vets.map(v => `
+                            <div style="padding: 0.75rem 0; border-bottom: 1px solid #30363d;">
+                                <strong>${v.date}</strong> - ${v.reason || 'Visit'}
+                                ${v.notes ? `<p style="color: #8b949e; margin-top: 0.25rem; font-size: 0.9rem;">${v.notes}</p>` : ''}
+                                ${v.nextAppointment ? `<p style="color: #c4a882; margin-top: 0.25rem; font-size: 0.9rem;">Next: ${v.nextAppointment}</p>` : ''}
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            if (meds.length > 0) {
+                html += `
+                    <div class="card">
+                        <h4 style="color: #c4a882; margin-bottom: 0.5rem;">Medications</h4>
+                        ${meds.map(m => `
+                            <div style="padding: 0.75rem 0; border-bottom: 1px solid #30363d;">
+                                <strong>${m.name}</strong>
+                                ${m.dosage ? `<p style="color: #8b949e; margin-top: 0.25rem; font-size: 0.9rem;">Dosage: ${m.dosage}</p>` : ''}
+                                ${m.frequency ? `<p style="color: #8b949e; font-size: 0.9rem;">Frequency: ${m.frequency}</p>` : ''}
+                                <p style="color: #8b949e; font-size: 0.85rem;">Started: ${m.startDate}${m.endDate ? ` • Ended: ${m.endDate}` : ''}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            if (vaccs.length > 0) {
+                html += `
+                    <div class="card">
+                        <h4 style="color: #c4a882; margin-bottom: 0.5rem;">Vaccinations</h4>
+                        ${vaccs.map(v => `
+                            <div style="padding: 0.75rem 0; border-bottom: 1px solid #30363d;">
+                                <strong>${v.name}</strong>
+                                <p style="color: #8b949e; margin-top: 0.25rem; font-size: 0.9rem;">Given: ${v.date}</p>
+                                ${v.nextDue ? `<p style="color: #c4a882; font-size: 0.9rem;">Next due: ${v.nextDue}</p>` : ''}
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            if (notes.length > 0) {
+                html += `
+                    <div class="card">
+                        <h4 style="color: #c4a882; margin-bottom: 0.5rem;">Notes</h4>
+                        ${notes.map(n => `
+                            <div style="padding: 0.75rem 0; border-bottom: 1px solid #30363d;">
+                                <p style="color: #8b949e; font-size: 0.85rem; margin-bottom: 0.5rem;">${n.date}</p>
+                                <p>${n.text}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            html += `
+                <div class="btn-group" style="margin-top: 2rem; margin-bottom: 6rem;">
+                    <button class="btn btn-danger" onclick="deletePet('${pet.id}')">Delete Pet</button>
+                    <button class="btn btn-secondary" onclick="closeModal('petDetailsModal')">Close</button>
+                </div>
+            `;
+
+            document.getElementById('petDetailsContent').innerHTML = html;
+            document.getElementById('petDetailsModal').classList.add('active');
+        }
+
+        function renderWeightChart(weights) {
+            if (weights.length < 2) {
+                return `<p style="color: #8b949e; font-size: 0.9rem;">Need at least 2 entries to display chart.</p>`;
+            }
+
+            const sorted = weights.sort((a, b) => new Date(a.date) - new Date(b.date));
+            const maxWeight = Math.max(...sorted.map(w => parseFloat(w.weight)));
+            const minWeight = Math.min(...sorted.map(w => parseFloat(w.weight)));
+            const range = maxWeight - minWeight || 1;
+
+            let html = `<div class="chart-container">`;
+            html += `<svg width="100%" height="150" viewBox="0 0 300 150" style="background-color: rgba(196, 168, 130, 0.05); border-radius: 4px;">`;
+
+            for (let i = 0; i < sorted.length - 1; i++) {
+                const x1 = (i / (sorted.length - 1)) * 280 + 10;
+                const y1 = 130 - ((parseFloat(sorted[i].weight) - minWeight) / range) * 120;
+                const x2 = ((i + 1) / (sorted.length - 1)) * 280 + 10;
+                const y2 = 130 - ((parseFloat(sorted[i + 1].weight) - minWeight) / range) * 120;
+
+                html += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#c4a882" stroke-width="2"/>`;
+                html += `<circle cx="${x1}" cy="${y1}" r="3" fill="#c4a882"/>`;
+            }
+            html += `<circle cx="${(sorted.length - 1) / (sorted.length - 1) * 280 + 10}" cy="${130 - ((parseFloat(sorted[sorted.length - 1].weight) - minWeight) / range) * 120}" r="3" fill="#c4a882"/>`;
+            html += `</svg>`;
+
+            html += `<div style="display: flex; justify-content: space-between; font-size: 0.85rem; color: #8b949e; margin-top: 0.5rem;">`;
+            html += `<span>Min: ${minWeight.toFixed(1)} lbs</span>`;
+            html += `<span>Max: ${maxWeight.toFixed(1)} lbs</span>`;
+            html += `<span>Current: ${parseFloat(sorted[sorted.length - 1].weight).toFixed(1)} lbs</span>`;
+            html += `</div></div>`;
+
+            return html;
+        }
+
+        // Entry Management
+        function saveEntry(event) {
+            event.preventDefault();
+
+            const petId = document.getElementById('entryPet').value;
+            const entryType = document.getElementById('entryType').value;
+
+            let entry = {
+                id: Date.now().toString(),
+                type: entryType,
+                date: new Date().toISOString().split('T')[0]
+            };
+
+            if (entryType === 'vet') {
+                entry.date = document.getElementById('vetDate').value;
+                entry.reason = document.getElementById('vetReason').value;
+                entry.notes = document.getElementById('vetNotes').value;
+                entry.nextAppointment = document.getElementById('vetNextAppointment').value;
+            } else if (entryType === 'medication') {
+                entry.name = document.getElementById('medName').value;
+                entry.dosage = document.getElementById('medDosage').value;
+                entry.frequency = document.getElementById('medFrequency').value;
+                entry.startDate = document.getElementById('medStartDate').value;
+                entry.endDate = document.getElementById('medEndDate').value;
+            } else if (entryType === 'vaccination') {
+                entry.name = document.getElementById('vaccName').value;
+                entry.date = document.getElementById('vaccDate').value;
+                entry.nextDue = document.getElementById('vaccNextDue').value;
+            } else if (entryType === 'weight') {
+                entry.date = document.getElementById('weightDate').value;
+                entry.weight = document.getElementById('weightValue').value;
+            } else if (entryType === 'note') {
+                entry.date = document.getElementById('noteDate').value;
+                entry.text = document.getElementById('noteText').value;
+            }
+
+            const pet = pets.find(p => p.id === petId);
+            if (pet) {
+                if (!pet.entries) pet.entries = [];
+                pet.entries.push(entry);
+            }
+
+            saveData();
+            document.getElementById('addEntryForm').reset();
+            closeModal('addEntryModal');
+            renderSchedule();
+        }
+
+        function updateEntryForm() {
+            const type = document.getElementById('entryType').value;
+            document.querySelectorAll('.entry-fields').forEach(f => f.style.display = 'none');
+
+            if (type === 'vet') document.getElementById('vetFields').style.display = 'block';
+            else if (type === 'medication') document.getElementById('medicationFields').style.display = 'block';
+            else if (type === 'vaccination') document.getElementById('vaccinationFields').style.display = 'block';
+            else if (type === 'weight') document.getElementById('weightFields').style.display = 'block';
+            else if (type === 'note') document.getElementById('noteFields').style.display = 'block';
+
+            // Set today's date
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('vetDate').value = today;
+            document.getElementById('medStartDate').value = today;
+            document.getElementById('vaccDate').value = today;
+            document.getElementById('weightDate').value = today;
+            document.getElementById('noteDate').value = today;
+        }
+
+        function updateEntryFormSelects() {
+            const select = document.getElementById('entryPet');
+            select.innerHTML = '<option value="">Select pet</option>' + pets.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+        }
+
+        function renderSchedule() {
+            const upcoming = document.getElementById('upcomingList');
+            const meds = document.getElementById('medicationsList');
+            const vaccs = document.getElementById('vaccinationsList');
+
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            // Upcoming vet appointments
+            let vetAppointments = [];
+            pets.forEach(pet => {
+                (pet.entries || []).forEach(entry => {
+                    if (entry.type === 'vet' && entry.nextAppointment) {
+                        vetAppointments.push({
+                            petName: pet.name,
+                            petId: pet.id,
+                            date: entry.nextAppointment,
+                            reason: entry.reason || 'Appointment'
+                        });
+                    }
+                });
+            });
+
+            vetAppointments = vetAppointments
+                .filter(a => new Date(a.date) >= today)
+                .sort((a, b) => new Date(a.date) - new Date(b.date));
+
+            upcoming.innerHTML = vetAppointments.length > 0
+                ? vetAppointments.map(a => `
+                    <div class="reminder-item">
+                        <div class="reminder-pet">${a.petName}</div>
+                        <div class="reminder-text">${a.reason}</div>
+                        <div class="reminder-date">${new Date(a.date).toLocaleDateString()}</div>
+                    </div>
+                `).join('')
+                : '<p style="color: #8b949e;">No upcoming appointments</p>';
+
+            // Medications due today
+            let todayMeds = [];
+            pets.forEach(pet => {
+                (pet.entries || []).forEach(entry => {
+                    if (entry.type === 'medication') {
+                        const start = new Date(entry.startDate);
+                        const end = entry.endDate ? new Date(entry.endDate) : new Date('2099-12-31');
+                        if (start <= today && end >= today) {
+                            todayMeds.push({
+                                petName: pet.name,
+                                name: entry.name,
+                                frequency: entry.frequency
+                            });
+                        }
+                    }
+                });
+            });
+
+            meds.innerHTML = todayMeds.length > 0
+                ? todayMeds.map(m => `
+                    <div class="reminder-item">
+                        <div class="reminder-pet">${m.petName}</div>
+                        <div class="reminder-text">${m.name}</div>
+                        ${m.frequency ? `<div class="reminder-date">${m.frequency}</div>` : ''}
+                    </div>
+                `).join('')
+                : '<p style="color: #8b949e;">No medications due today</p>';
+
+            // Vaccination reminders
+            let vaccReminders = [];
+            pets.forEach(pet => {
+                (pet.entries || []).forEach(entry => {
+                    if (entry.type === 'vaccination' && entry.nextDue) {
+                        vaccReminders.push({
+                            petName: pet.name,
+                            name: entry.name,
+                            nextDue: entry.nextDue
+                        });
+                    }
+                });
+            });
+
+            vaccReminders = vaccReminders
+                .filter(v => new Date(v.nextDue) >= today)
+                .sort((a, b) => new Date(a.nextDue) - new Date(b.nextDue));
+
+            vaccs.innerHTML = vaccReminders.length > 0
+                ? vaccReminders.map(v => `
+                    <div class="reminder-item">
+                        <div class="reminder-pet">${v.petName}</div>
+                        <div class="reminder-text">${v.name}</div>
+                        <div class="reminder-date">Due: ${new Date(v.nextDue).toLocaleDateString()}</div>
+                    </div>
+                `).join('')
+                : '<p style="color: #8b949e;">No vaccination reminders</p>';
+        }
+
+        // Data Management
+        function exportData() {
+            const dataStr = JSON.stringify(pets, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `pet-care-cards-backup-${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function importData() {
+            const file = document.getElementById('importFile').files[0];
+            if (!file) {
+                alert('Please select a file');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (Array.isArray(imported)) {
+                        pets = imported;
+                        saveData();
+                        document.getElementById('importFile').value = '';
+                        renderPets();
+                        renderSchedule();
+                        updateEntryFormSelects();
+                        alert('Data imported successfully!');
+                    } else {
+                        alert('Invalid data format');
+                    }
+                } catch (err) {
+                    alert('Error importing data: ' + err.message);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // UI Functions
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
+
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function openAddPetModal() {
+            document.getElementById('addPetForm').reset();
+            document.getElementById('addPetModal').classList.add('active');
+        }
+
+        function openAddEntryModal() {
+            if (pets.length === 0) {
+                alert('Please add a pet first');
+                return;
+            }
+            document.getElementById('addEntryForm').reset();
+            updateEntryForm();
+            document.getElementById('addEntryModal').classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // Close modal on backdrop click
+        document.addEventListener('click', (e) => {
+            if (e.target.classList.contains('modal')) {
+                e.target.classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>
